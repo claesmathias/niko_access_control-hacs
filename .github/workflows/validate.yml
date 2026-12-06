@@ -7,11 +7,15 @@ on:
     - cron: "0 0 * * *"
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   hacs:
     name: HACS validation
+    # hacs/action refuses to validate private repositories. Scheduled runs
+    # carry no repository info in their payload, so they skip this job too.
+    if: ${{ github.event.repository && !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - name: HACS validation
@@ -23,6 +27,6 @@ jobs:
     name: Hassfest validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Hassfest validation
         uses: home-assistant/actions/hassfest@master
