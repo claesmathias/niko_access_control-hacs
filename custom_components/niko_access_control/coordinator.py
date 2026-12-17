@@ -134,6 +134,15 @@ class NikoCoordinator(DataUpdateCoordinator[CoordinatorData]):
             self._offline_since = self._track_issue(
                 ISSUE_DOORBELL_OFFLINE, self._offline_since, not data.online
             )
+        # Download the newest snapshot now, so the image entity can serve it
+        # straight from the cache. Fetched on demand, the first request after a
+        # restart could outlast Home Assistant's image timeout, and the browser
+        # then kept a broken image until the next token change.
+        if data.last_call:
+            try:
+                await self.async_get_picture(data.last_call)
+            except HikConnectError as err:
+                _LOGGER.debug("Snapshot prefetch failed: %s", err)
         return data
 
     def _track_issue(

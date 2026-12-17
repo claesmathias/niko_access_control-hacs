@@ -101,7 +101,12 @@ class NikoMediaSource(MediaSource):
         raise BrowseError(f"Unknown media item: {item.identifier}")
 
     def _doorbell_title(self, coordinator: NikoCoordinator, entry_id: str) -> str:
-        device = dr.async_get(self.hass).async_get_device({(DOMAIN, coordinator.device_serial)})
+        registry = dr.async_get(self.hass)
+        identifier = (DOMAIN, coordinator.device_serial)
+        if hasattr(registry, "async_get_device_by_identifier"):
+            device = registry.async_get_device_by_identifier(identifier, entry_id)
+        else:  # Home Assistant before 2026.x
+            device = registry.async_get_device({identifier})
         if device:
             return device.name_by_user or device.name or coordinator.device_serial
         entry = self.hass.config_entries.async_get_entry(entry_id)

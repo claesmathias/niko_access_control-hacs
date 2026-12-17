@@ -89,12 +89,20 @@ class NikoDoorbellEvent(EventEntity):
             self._fire()
             self.async_on_remove(
                 async_call_later(
-                    self.hass, _SNAPSHOT_DELAY,
-                    lambda _now: self.hass.async_create_task(self._coordinator.async_request_refresh()),
+                    self.hass, _SNAPSHOT_DELAY, self._refresh_history
                 )
             )
         self._was_ringing = ringing
         self.async_write_ha_state()  # availability may have changed
+
+    @callback
+    def _refresh_history(self, _now) -> None:
+        """Fetch the history once the snapshot of a new ring is available.
+
+        Must be a @callback: a plain function given to async_call_later runs in
+        a worker thread, where async_create_task is not allowed.
+        """
+        self.hass.async_create_task(self._coordinator.async_request_refresh())
 
     @callback
     def _on_history(self) -> None:
