@@ -1,0 +1,3 @@
+# Mirrors "requirements" in custom_components/niko_access_control/manifest.json,
+# so Dependabot can raise security alerts for it. Keep the two in sync.
+babel>=2.12.0
