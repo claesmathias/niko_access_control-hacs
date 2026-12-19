@@ -8,10 +8,13 @@ updates:
     commit-message:
       prefix: ci
 
-  # Python dependencies (mirrors "requirements" in manifest.json)
+  # Python dependencies (mirrors "requirements" in manifest.json).
+  # Security updates only: Home Assistant installs its own babel, so routine
+  # version bumps of the minimum have no effect.
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+    open-pull-requests-limit: 0
     commit-message:
       prefix: deps
